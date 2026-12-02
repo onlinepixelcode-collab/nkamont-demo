@@ -22,28 +22,25 @@
   const f = () => { el.textContent = 'Alberton · ' + new Date().toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Johannesburg' }); };
   f(); setInterval(f, 30000); })();
 
-/* scroll-told story */
+/* story: cards slide sideways as the page scrolls down */
 (function () {
-  const tale = document.querySelector('[data-tale]'); if (!tale) return;
-  const chs = [...tale.querySelectorAll('[data-tale-ch]')], imgs = [...tale.querySelectorAll('.tale-img')], dots = [...tale.querySelectorAll('.tale-dots li')];
-  const tEl = tale.querySelector('[data-tale-time]'), dEl = tale.querySelector('[data-tale-day]'), bar = tale.querySelector('[data-tale-bar]');
-  let cur = 0;
-  const set = i => {
-    if (i === cur) return; cur = i;
-    chs.forEach((c, k) => c.classList.toggle('on', k === i));
-    imgs.forEach((m, k) => m.classList.toggle('on', k === i));
-    dots.forEach((d, k) => d.classList.toggle('on', k === i));
-    tEl.textContent = chs[i].dataset.time; dEl.textContent = chs[i].dataset.day;
-  };
-  const tick = () => {
-    const mid = innerHeight * (innerWidth <= 860 ? 0.7 : 0.5);
-    let best = 0;
-    chs.forEach((c, k) => { if (c.getBoundingClientRect().top < mid) best = k; });
-    set(best);
-    const r = tale.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+  const hz = document.querySelector('[data-hz]'); if (!hz) return;
+  const track = hz.querySelector('[data-hz-track]'), cards = [...hz.querySelectorAll('[data-hz-card]')];
+  const nEl = hz.querySelector('[data-hz-n]'), cEl = hz.querySelector('[data-hz-clock]'), bar = hz.querySelector('[data-hz-bar]');
+  const meta = cards.map(c => { const t = c.querySelector('.hz-time'); return t.lastChild.textContent + ' · ' + t.querySelector('b').textContent; });
+  let dist = 0, cur = -1;
+  const size = () => { dist = Math.max(0, track.scrollWidth - innerWidth); hz.style.height = (innerHeight + dist) + 'px'; tick(); };
+  function tick() {
+    const r = hz.getBoundingClientRect(), p = dist ? Math.min(1, Math.max(0, -r.top / dist)) : 0;
+    track.style.transform = `translate3d(${-p * dist}px,0,0)`;
     bar.style.transform = `scaleX(${p})`;
-  };
-  addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
+    const i = Math.min(cards.length - 1, Math.round(p * (cards.length - 1)));
+    if (i !== cur) { cur = i; nEl.textContent = String(i + 1).padStart(2, '0'); cEl.textContent = meta[i]; cards.forEach((c, k) => c.classList.toggle('on', k === i)); }
+    cards.forEach(c => { const b = c.getBoundingClientRect(), mid = (b.left + b.width / 2) / innerWidth - .5; c.style.setProperty('--tilt', mid.toFixed(3)); });
+  }
+  addEventListener('scroll', tick, { passive: true }); addEventListener('resize', size);
+  if (window.NK && NK.lenis) NK.lenis.on('scroll', tick);
+  addEventListener('load', size); size();
 })();
 
 /* day-to-night home: live cutaway diagram */
