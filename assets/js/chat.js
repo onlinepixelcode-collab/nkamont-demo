@@ -47,10 +47,15 @@
     }
     if (q) send(q); else setTimeout(() => input.focus({ preventScroll: true }), 300);
   }
+  function restart() {
+    booking = null; history.length = 0; log.innerHTML = ''; chips.innerHTML = ''; input.value = ''; input.style.height = 'auto';
+    opened = false; open();
+  }
   function close() { chat.classList.remove('open'); chat.setAttribute('aria-hidden', 'true'); d.documentElement.classList.remove('chat-open'); }
   d.addEventListener('click', e => {
     const o = e.target.closest('[data-chat-open]'); if (o) { e.preventDefault(); open(o.dataset.chatQ); return; }
     if (e.target.closest('[data-chat-close]')) close();
+    if (e.target.closest('[data-chat-restart]')) restart();
     const bk = e.target.closest('[data-chat-book]'); if (bk) startBooking(bk.dataset.chatBook);
   });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && chat.classList.contains('open')) close(); });

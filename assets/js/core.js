@@ -547,3 +547,13 @@
   addEventListener('load', () => { if (hasGsap) ScrollTrigger.refresh(); });
   if (d.fonts && d.fonts.ready) d.fonts.ready.then(() => hasGsap && ScrollTrigger.refresh());
 })();
+
+/* mega menu: hovering a service row swaps the preview photo */
+(function () {
+  const m = document.querySelector('[data-mg]'); if (!m) return;
+  const rows = [...m.querySelectorAll('[data-mg-i]')], imgs = [...m.querySelectorAll('[data-mg-media] img')], media = m.querySelector('[data-mg-media]');
+  const n = m.querySelector('[data-mg-n]'), t = m.querySelector('[data-mg-t]'), tot = String(rows.length).padStart(2, '0');
+  const on = i => { rows.forEach((r, k) => r.classList.toggle('is-on', k === i)); imgs.forEach((im, k) => im.classList.toggle('is-on', k === i));
+    n.textContent = String(i + 1).padStart(2, '0') + ' / ' + tot; t.textContent = rows[i].querySelector('b').textContent; media.href = rows[i].href; };
+  rows.forEach((r, i) => { r.addEventListener('mouseenter', () => on(i)); r.addEventListener('focus', () => on(i)); });
+})();

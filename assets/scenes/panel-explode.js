@@ -36,6 +36,15 @@ if (S) {
   const gap = [1.5, 0.95, 0.35, -0.25, -0.8, -1.35, -1.95]; // exploded y offsets
   const rest = [0.1, 0.07, 0.05, 0.03, 0.01, 0.0, -0.18];
   const rows = Array.from(document.querySelectorAll('#layerList [data-layer]'));
+  const cards = Array.from(document.querySelectorAll('[data-lx]'));
+  // gold outline + slide-out for the layer being described
+  const pop = layers.map(() => 0), edges = layers.map(l => {
+    const ms = l.isMesh ? [l] : l.children.filter(c => c.isMesh && !(c.geometry.type === 'TubeGeometry' || c.geometry.type === 'CylinderGeometry'));
+    const mat = new THREE.LineBasicMaterial({ color: 0xffc917, transparent: true, opacity: 0, toneMapped: false });
+    ms.forEach(m => m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 25), mat)));
+    return mat;
+  });
+  let lastK = -2;
   const ptr = pointer();
   const base = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.MeshStandardMaterial({ color: 0x0a1624, roughness: 0.9 }));
   base.rotation.x = -Math.PI / 2; base.position.y = -3; scene.add(base);
@@ -44,14 +53,21 @@ if (S) {
   S.frame(({ p, t, dt }) => {
     ptr.update(dt);
     const e = eo(seg(p, 0.05, 0.75));
-    layers.forEach((l, i) => { l.position.y = lerp(rest[i], gap[i], e); });
-    jb.position.z = lerp(-Ln * 0.3, -Ln * 0.3, 1); jb.position.x = lerp(0, 0.6, e);
+    const k = e < 0.08 ? -1 : Math.min(rows.length - 1, Math.floor(seg(p, 0.08, 0.95) * rows.length));
+    layers.forEach((l, i) => {
+      pop[i] += ((i === k ? 1 : 0) - pop[i]) * Math.min(1, dt * 6);
+      l.position.y = lerp(rest[i], gap[i], e);
+      l.position.x = pop[i] * 0.55;
+      edges[i].opacity = pop[i] * 0.9;
+    });
+    jb.position.z = -Ln * 0.3; jb.position.x = lerp(0, 0.6, e) + pop[6] * 0.4;
+    if (k !== lastK) { lastK = k; cards.forEach(c => c.classList.toggle('on', +c.dataset.lx === k)); rows.forEach((r, i) => r.classList.toggle('now', i === k)); }
     g.rotation.y = -0.6 + p * 0.9 + ptr.x * 0.15 + Math.sin(t * 0.3) * 0.03;
     g.rotation.x = -0.15 + e * 0.28 - ptr.y * 0.08;
-    S.camera.position.set(fitZ(S, 7), 4.5 + e * 1.4, fitZ(S, 9));
-    g.position.x = S.aspect > 1.2 ? 3.0 : 0;
-    S.camera.lookAt(S.aspect > 1.2 ? 0.6 : 0, 0, 0);
-    const k = e < 0.08 ? -1 : Math.min(rows.length - 1, Math.floor(seg(p, 0.08, 0.95) * rows.length));
+    const wide = S.aspect > 1.2, tall = S.aspect < 0.8;
+    S.camera.position.set(fitZ(S, 7) * (tall ? 1.32 : wide ? 1.3 : 1.1), 4.5 + e * 1.4, fitZ(S, 9) * (tall ? 1.32 : wide ? 1.3 : 1.1));
+    g.position.x = wide ? 1.3 : 0;
+    S.camera.lookAt(wide ? 0.6 : 0, tall ? -0.6 : 0, 0);
     rows.forEach((r, i) => r.classList.toggle('ok', i <= k));
     ring.scale.setScalar(1 + Math.sin(t) * 0.01);
   });

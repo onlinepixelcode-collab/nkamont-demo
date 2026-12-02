@@ -1,7 +1,7 @@
 /* Shared solar maths for the mini simulator, the full simulator and the AI assistant. */
 (function () {
   var C = window.NK_CONFIG;
-  var typeProfile = { home: { day: .45 }, office: { day: .75 }, retail: { day: .7 }, factory: { day: .65 } };
+  var typeProfile = { home: { day: .45 }, office: { day: .75 }, retail: { day: .7 }, factory: { day: .65 }, farm: { day: .7 } };
   function estimate(o) {
     var rate = o.rate || C.tariff, growth = o.growth != null ? o.growth : C.tariffGrowth;
     var sun = o.sun || C.sunHours, dirF = o.dir || 1;
