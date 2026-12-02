@@ -269,10 +269,24 @@
 <div class="theme-sweep" aria-hidden="true"></div>
 <div class="preloader" id="preloader" aria-hidden="true">
   <div class="pl-glow"></div>
+  <div class="pl-grid"></div>
   <div class="pl-inner">
-    <div class="pl-logo-wrap"><img class="pl-logo pl-logo-w" src="assets/img/brand/Nkamont-Logo-2.png" alt="" width="300" height="94"><img class="pl-logo pl-logo-c" src="assets/img/brand/Nkamont-Logo.png" alt="" width="300" height="94"></div>
-    <div class="pl-bar"><i id="plBar"></i></div>
-    <div class="pl-meta"><span>Energy · Electrical · ICT</span><b id="plPct">000</b></div>
+    <svg class="pl-wm" viewBox="0 0 1500 300" preserveAspectRatio="xMidYMid meet">
+      <defs><clipPath id="plClip"><rect id="plFill" x="0" y="0" width="0" height="300"/></clipPath></defs>
+      <text x="750" y="240" text-anchor="middle" class="o">NKAMONT</text>
+      <text x="750" y="240" text-anchor="middle" class="f" clip-path="url(#plClip)">NKAMONT</text>
+      <text x="750" y="240" text-anchor="middle" class="c">NKAMONT</text>
+      <text x="750" y="240" text-anchor="middle" class="c c2">NKAMONT</text>
+    </svg>
+    <div class="pl-line">
+      <div class="pl-track"><i id="plBar"></i><span class="pl-spark" id="plSpark"></span></div>
+      <div class="pl-nodes">
+        <span class="pl-node" data-at="0.12"><b></b>Solar</span>
+        <span class="pl-node" data-at="0.55"><b></b>Inverter</span>
+        <span class="pl-node" data-at="0.96"><b></b>Home</span>
+      </div>
+    </div>
+    <div class="pl-meta"><span id="plStage">Harvesting sunlight</span><b><span id="plPct">000</span><small>%</small></b></div>
   </div>
   <div class="pl-foot"><span>Alberton · Gauteng</span><span>Engineering · Procurement · Construction</span></div>
 </div>

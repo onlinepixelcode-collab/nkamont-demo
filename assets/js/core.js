@@ -497,18 +497,27 @@
   let seenPl = false; try { seenPl = sessionStorage.getItem('nk-pl') === '1'; } catch (e) { /* ignore */ }
   if (pl && !seenPl && !reduced) {
     try { sessionStorage.setItem('nk-pl', '1'); } catch (e) { /* ignore */ }
-    const bar = $('#plBar'), pct = $('#plPct');
+    const bar = $('#plBar'), pct = $('#plPct'), fill = $('#plFill'), spark = $('#plSpark'), stage = $('#plStage');
+    const nodes = $$('.pl-node', pl), stages = [[0, 'Harvesting sunlight'], [0.4, 'Converting power'], [0.85, 'Powering up']];
     if (NK.lenis) NK.lenis.stop();
     requestAnimationFrame(() => requestAnimationFrame(() => pl.classList.add('go')));
-    const t0 = performance.now(), total = 1500, ease = t => 1 - Math.pow(1 - t, 3);
+    const t0 = performance.now() + 250, total = 1900, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    let lastStage = '';
     const tick = now => {
-      const t = Math.min(1, (now - t0) / total), v = ease(t);
-      bar.style.transform = 'scaleX(' + v + ')'; pct.textContent = String(Math.round(v * 100)).padStart(3, '0');
+      const t = Math.max(0, Math.min(1, (now - t0) / total)), v = ease(t);
+      bar.style.transform = 'scaleX(' + v + ')';
+      if (spark) spark.style.left = (v * 100) + '%';
+      if (fill) fill.setAttribute('width', String(Math.round(v * 1500)));
+      pct.textContent = String(Math.round(v * 100)).padStart(3, '0');
+      nodes.forEach(n => n.classList.toggle('on', v >= parseFloat(n.dataset.at)));
+      const st = stages.filter(x => v >= x[0]).pop()[1];
+      if (stage && st !== lastStage) { lastStage = st; stage.classList.toggle('swap', false); void stage.offsetWidth; stage.textContent = st; stage.classList.add('swap'); }
       if (t < 1) return requestAnimationFrame(tick);
+      pl.classList.add('full');
       setTimeout(() => {
         pl.classList.add('lift');
-        setTimeout(() => { pl.classList.add('done'); if (NK.lenis) NK.lenis.start(); ready(); setTimeout(() => pl.remove(), 1100); }, 420);
-      }, 200);
+        setTimeout(() => { pl.classList.add('done'); if (NK.lenis) NK.lenis.start(); ready(); setTimeout(() => pl.remove(), 1100); }, 450);
+      }, 420);
     };
     requestAnimationFrame(tick);
   } else {
