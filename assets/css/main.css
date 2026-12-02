@@ -3087,3 +3087,18 @@ html, body { overflow-x: clip; }
 .hz-card, .hz-card.on { transform: none !important; }
 .hz-img img { transform: scale(1.04) !important; }
 @media (min-width: 901px) { .hz-h { max-width: 28ch; } }
+
+/* SOLAR SIMULATOR stage: house, energy flow and time bar side by side, nothing covers the house */
+.sim-stage#simStage { aspect-ratio: auto; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 16px 18px; padding: 18px; min-height: 0; }
+#simStage .sf-sky { z-index: 0; }
+#simStage .sf-house { position: relative; left: auto; bottom: auto; width: 100%; grid-area: 1 / 1; align-self: end; z-index: 1; margin: 0; }
+#simStage .sf-flow { position: relative; right: auto; top: auto; grid-area: 1 / 2; width: 100%; max-width: 340px; justify-self: end; align-self: center; z-index: 2; }
+#simStage .sim-time { position: relative; left: auto; right: auto; bottom: auto; grid-column: 1 / -1; grid-row: 2; z-index: 2; }
+#simStage::after { display: none; }
+.tool-out { container-type: inline-size; }
+@container (max-width: 660px) {
+  .sim-stage#simStage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; padding: 12px; gap: 12px; }
+  #simStage .sf-house { grid-area: auto; width: 100%; max-width: 560px; justify-self: center; }
+  #simStage .sf-flow { grid-area: auto; justify-self: center; max-width: 360px; }
+  #simStage .sim-time { grid-row: auto; }
+}
